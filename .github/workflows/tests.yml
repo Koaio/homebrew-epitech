@@ -1,0 +1,41 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  formulas:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Set up Homebrew (taps this repository)
+        id: set-up-homebrew
+        uses: Homebrew/actions/setup-homebrew@main
+
+      - name: Style
+        run: brew style "${{ github.repository_owner }}/epitech"
+
+      - name: Install
+        run: |
+          TAP="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')/epitech"
+          brew install "$TAP/epitech-vim" "$TAP/epitech-emacs" "$TAP/epitech-cpool"
+
+      - name: Test
+        run: |
+          TAP="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')/epitech"
+          brew test "$TAP/epitech-vim" "$TAP/epitech-emacs" "$TAP/epitech-banana" "$TAP/epitech-cpool"
+
+      - name: Doctor (sans Docker, le check coding style peut échouer)
+        run: epitech-doctor || true
+
+  dump-script:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck dump-macos.sh
