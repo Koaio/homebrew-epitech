@@ -76,6 +76,8 @@ banana                 # make -B CC=epiclang + banana-check-repo, puis make fcle
 banana main.c src/*.c  # seulement ces fichiers
 banana --update        # nouvelle version de banana / epiclang
 epitech-docker         # shell "dump Ubuntu" dans le dossier courant
+epiclang main.c -o main      # = epitech-docker epiclang ... (binaire Linux)
+banana-check-repo .
 epitech-docker valgrind ./my_prog
 EPITECH_DOCKER_IMAGE=epitechcontent/epitest-docker epitech-docker make re   # image complète de la moulinette
 ```

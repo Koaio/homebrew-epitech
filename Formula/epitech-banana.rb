@@ -82,6 +82,16 @@ class EpitechBanana < Formula
         "$IMAGE" "$@"
     SH
 
+    # Raccourcis : mêmes commandes que sur le dump Ubuntu, exécutées dans le
+    # conteneur. Attention : epiclang produit des binaires Linux, à lancer avec
+    # `epitech-docker ./mon_prog`.
+    %w[epiclang banana-check-repo].each do |cmd|
+      (bin/cmd).write <<~SH
+        #!/bin/bash
+        exec epitech-docker #{cmd} "$@"
+      SH
+    end
+
     (bin/"banana").write <<~SH
       #!/bin/bash
       # banana              : vérifie le projet du dossier courant (Makefile)
@@ -131,6 +141,8 @@ class EpitechBanana < Formula
         banana                 vérifie le projet courant (via son Makefile)
         banana main.c          vérifie des fichiers précis
         banana --update        récupère la dernière version de banana
+        epiclang main.c        compile avec le plug-in banana (binaire Linux)
+        banana-check-repo .    vérifie les fichiers du dépôt (C-O1, C-O4...)
         epitech-docker         shell Ubuntu "dump" dans le dossier courant
         epitech-docker valgrind ./a.out   (valgrind n'existe pas sur macOS ARM)
     EOS
