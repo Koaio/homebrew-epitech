@@ -16,7 +16,7 @@ le [`dump.sh`](https://github.com/Epitech/dump) officiel (Ubuntu 26.04).
 ## Installation en une commande
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Koaio/homebrew-epitech/main/dump-macos.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Koaio/homebrew-epitech/master/dump-macos.sh | bash
 ```
 
 Pas de `sudo` : Homebrew refuse de tourner en root. Le script installe au besoin
@@ -83,6 +83,35 @@ EPITECH_DOCKER_IMAGE=epitechcontent/epitest-docker epitech-docker make re   # im
 ```
 
 Sur Apple Silicon l'image tourne en émulation amd64 (Rosetta) : c'est un peu plus lent.
+Active Rosetta dans OrbStack (Settings → System) ou Docker Desktop (Settings → General) :
+c'est plus rapide et plus stable (sinon epiclang peut planter de temps en temps avec `Error 139`).
+
+### ⚠️ epiclang produit des binaires **Linux**, pas macOS
+
+Le plug-in banana n'existe qu'en version Linux x86-64 : epiclang tourne donc dans
+le conteneur Ubuntu, et tout ce qu'il compile est un exécutable **Linux** (ELF).
+Sur ton Mac, le lancer donne :
+
+```
+zsh: exec format error: ./my_prog
+```
+
+La règle :
+
+| Commande                                | Produit            | Sert à                              |
+| --------------------------------------- | ------------------ | ----------------------------------- |
+| `make` (clang d'Apple)                  | binaire **macOS**  | lancer et tester ton programme      |
+| `banana`, `epiclang`, `epitech-docker make` | binaire **Linux** | vérifier le coding style / la compilation moulinette |
+
+- **Ne mets pas `CC = epiclang` dans ton Makefile** : chaque fichier passerait par
+  Docker (lent), tu obtiendrais un binaire Linux inutilisable sur le Mac, et le
+  mélange avec des `.o` macOS (ta lib, par exemple) casse l'édition de liens.
+  `banana` lance déjà `make -B CC=epiclang` tout seul, dans le conteneur.
+- `banana` fait un `make fclean` à la fin. Après un `epitech-docker make re`, fais
+  `make fclean` avant de recompiler pour le Mac.
+- `file ./my_prog` te dit ce que tu as : `Mach-O … arm64` = Mac, `ELF … x86-64` = Linux
+  (à lancer avec `epitech-docker ./my_prog`).
+- Pour vérifier seulement le style, sans édition de liens : `epiclang -fsyntax-only -I include src/*.c`.
 
 ## Différences à connaître
 
