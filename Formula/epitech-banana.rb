@@ -115,13 +115,14 @@ class EpitechBanana < Formula
         exit 1
       fi
 
-      # Recompile tout avec epiclang (plugin banana), puis vérifie les règles du
-      # dépôt (C-O1, C-O4...) avec banana-check-repo, puis nettoie les objets
-      # Linux générés pour ne pas polluer le build macOS.
+      # 1. Vérifie les règles du dépôt (C-O1, C-O4...) AVANT de compiler : sinon
+      #    banana-check-repo signale les .o/.d que la compilation vient de créer.
+      # 2. Recompile tout avec epiclang (plug-in banana).
+      # 3. Nettoie les objets Linux générés pour ne pas polluer le build macOS.
       # shellcheck disable=SC2016 # expansion voulue dans le conteneur
       epitech-docker bash -c '
+        repo="$(banana-check-repo . 2>&1 | grep -F "[Banana]" || true)"
         out="$(make -B CC=epiclang -j"$(nproc)" 2>&1 >/dev/null | grep -E "\\[Banana\\]|error:" | sort -u)"
-        repo="$(banana-check-repo . 2>&1 || true)"
         make fclean >/dev/null 2>&1 || true
         [ -n "$out" ] && echo "$out"
         [ -n "$repo" ] && echo "$repo"
