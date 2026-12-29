@@ -29,7 +29,17 @@ jobs:
           TAP="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')/epitech"
           brew test "$TAP/epitech-vim" "$TAP/epitech-emacs" "$TAP/epitech-banana" "$TAP/epitech-cpool"
 
+      - name: Criterion (hors du bac à sable de brew test)
+        timeout-minutes: 2
+        run: |
+          . "$(brew --prefix)/share/epitech/env.sh"
+          cd "$(mktemp -d)"
+          printf '#include <criterion/criterion.h>\nTest(ci, works) { cr_assert_eq(2 + 2, 4); }\n' > t.c
+          clang t.c -o t -lcriterion
+          ./t --verbose
+
       - name: Doctor (sans Docker, le check coding style peut échouer)
+        timeout-minutes: 2
         run: epitech-doctor || true
 
   dump-script:
