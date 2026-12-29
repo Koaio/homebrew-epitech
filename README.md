@@ -121,14 +121,3 @@ La règle :
   `-fsanitize=address`, ou `epitech-docker valgrind ./prog`.
 - `clang` est celui d'Apple, pas clang-21. Pour la même version que le dump :
   `brew install llvm@21` (keg-only).
-
-## Publier / mettre à jour le tap
-
-1. Créer le dépôt public **`Koaio/homebrew-epitech`** sur GitHub (le préfixe
-   `homebrew-` est obligatoire) et y pousser ce dossier.
-2. C'est tout : `brew tap koaio/epitech` marche tout de suite. La CI
-   (`.github/workflows/tests.yml`) installe et teste les formules sur un Mac ARM et un Mac Intel.
-3. Quand Epitech sort une nouvelle version du PPA : regarder les `Depends`
-   (le `.diff.gz` de chaque version sur Launchpad), adapter `epitech-cpool.rb`,
-   et monter `version`. Les configs emacs/vim sont figées sur un commit
-   (`revision:`) : le changer pour suivre l'upstream.
