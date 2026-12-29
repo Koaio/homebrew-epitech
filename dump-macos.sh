@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Équivalent macOS du dump.sh d'Epitech (https://github.com/Epitech/dump).
+# Équivalent macOS du dump.sh d'Epitech (https://github.com/Epitech/dump)
 #
 #   curl -fsSL https://raw.githubusercontent.com/Koaio/homebrew-epitech/master/dump-macos.sh | bash
 #
@@ -23,19 +23,19 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
     die "Ce script est pour macOS. Sur Ubuntu 26.04, utilise le dump.sh officiel."
 fi
 
-# Contrairement au dump Ubuntu, il ne faut PAS être root : Homebrew refuse.
+# Brew refuse de tourner en root
 if [[ $EUID -eq 0 ]]; then
     die "Lance ce script sans sudo (Homebrew refuse de tourner en root)."
 fi
 
-# Équivalent de build-essential : les Command Line Tools d'Xcode (clang, make, git).
+# Les Command Line Tools d'Xcode (clang, make, git)
 if ! xcode-select -p >/dev/null 2>&1; then
     echo "Installation des Command Line Tools d'Xcode (une fenêtre va s'ouvrir)..."
     xcode-select --install || true
     until xcode-select -p >/dev/null 2>&1; do sleep 10; done
 fi
 
-# Équivalent d'apt : Homebrew.
+# Homebrew
 if ! command -v brew >/dev/null 2>&1; then
     for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do
         [[ -x "$b" ]] && eval "$("$b" shellenv)" && break
@@ -54,13 +54,11 @@ BREW_PREFIX="$(brew --prefix)"
 SHELLENV_LINE="eval \"\$($BREW_PREFIX/bin/brew shellenv)\""
 grep -qsF "$SHELLENV_LINE" "$HOME/.zprofile" || printf '\n%s\n' "$SHELLENV_LINE" >> "$HOME/.zprofile"
 
-# Équivalent de add-apt-repository ppa:epitech/ppa + apt update.
+# ppa:epitech/ppa + update
 brew update
 brew tap "$TAP"
 
-# Les Homebrew récents refusent de charger les formules d'un tap tiers tant
-# qu'on ne lui a pas fait confiance. La question y/n est lue depuis le
-# terminal : avec `curl | bash`, l'entrée standard est le script lui-même.
+# Brew demande de valider le tap. avec curl | bash, stdin c'est le script, donc on lit la réponse sur /dev/tty
 if brew commands --quiet 2>/dev/null | grep -x trust >/dev/null; then
     if [[ -r /dev/tty ]]; then
         brew trust "$TAP" </dev/tty
@@ -69,17 +67,17 @@ if brew commands --quiet 2>/dev/null | grep -x trust >/dev/null; then
     fi
 fi
 
-# Équivalent de apt install epitech-cpool epitech-emacs epitech-vim.
+# Install epitech-cpool epitech-emacs epitech-vim
 brew install "$TAP/epitech-cpool"
 brew install "$TAP/epitech-emacs"
 brew install "$TAP/epitech-vim"
 
-# Ce que le paquet Debian fait en postinst (config emacs/vim, environnement).
+# Ce que le paquet Debian fait en postinst (config emacs/vim, environnement)
 epitech-cpool-setup
 epitech-emacs-setup
 epitech-vim-setup
 
-# Runtime Docker pour banana (le plug-in Banana n'existe qu'en Linux amd64).
+# Banana a besoin de docker
 if ! command -v docker >/dev/null 2>&1; then
     case "$DOCKER_RUNTIME" in
         orbstack) brew install --cask orbstack ;;
@@ -90,7 +88,7 @@ if ! command -v docker >/dev/null 2>&1; then
     esac
 fi
 
-# Équivalent de snap install teams-for-linux.
+# Install teams
 if [[ -z "${EPITECH_NO_TEAMS:-}" ]] && [[ ! -d "/Applications/Microsoft Teams.app" ]]; then
     brew install --cask microsoft-teams || echo "Teams non installé (tu peux le faire plus tard : brew install --cask microsoft-teams)."
 fi
