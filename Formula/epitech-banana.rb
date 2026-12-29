@@ -1,9 +1,4 @@
-# Port macOS de `banana-coding-style-checker` + `epiclang` (ppa:epitech/ppa).
-#
-# Banana est un plug-in clang compilé pour Linux x86-64 : il ne peut pas se
-# charger dans le clang d'Apple. On lance donc epiclang + banana dans un
-# conteneur Ubuntu 26.04 (amd64) construit depuis le PPA officiel d'Epitech,
-# avec le dossier courant monté au même chemin (messages d'erreur identiques).
+# banana n'existe que pour Linux x86-64, donc on passe par un conteneur Ubuntu
 class EpitechBanana < Formula
   desc "Coding style checker for Epitech projects (epiclang), through Docker"
   homepage "https://launchpad.net/~epitech/+archive/ubuntu/ppa"
@@ -14,7 +9,6 @@ class EpitechBanana < Formula
 
   def install
     (libexec/"Dockerfile").write <<~DOCKERFILE
-      # Image minimale : même base et mêmes paquets Epitech que le dump Ubuntu.
       FROM ubuntu:resolute
       ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8
       RUN apt-get update \\
@@ -33,9 +27,7 @@ class EpitechBanana < Formula
 
     (bin/"epitech-docker").write <<~SH
       #!/bin/bash
-      # epitech-docker [--update] [commande...]
-      # Lance une commande dans un Ubuntu 26.04 "dump Epitech" (amd64), dans le
-      # dossier courant. Sans commande : ouvre un shell.
+      # lance une commande dans le conteneur, ou un shell si y'a rien
       set -e
       DEFAULT_IMAGE="epitech-banana:latest"
       IMAGE="${EPITECH_DOCKER_IMAGE:-$DEFAULT_IMAGE}"
@@ -82,9 +74,7 @@ class EpitechBanana < Formula
         "$IMAGE" "$@"
     SH
 
-    # Raccourcis : mêmes commandes que sur le dump Ubuntu, exécutées dans le
-    # conteneur. Attention : epiclang produit des binaires Linux, à lancer avec
-    # `epitech-docker ./mon_prog`.
+    # epiclang sort un binaire Linux, à lancer avec epitech-docker ./prog
     %w[epiclang banana-check-repo].each do |cmd|
       (bin/cmd).write <<~SH
         #!/bin/bash
@@ -115,10 +105,8 @@ class EpitechBanana < Formula
         exit 1
       fi
 
-      # 1. Vérifie les règles du dépôt (C-O1, C-O4...) AVANT de compiler : sinon
-      #    banana-check-repo signale les .o/.d que la compilation vient de créer.
-      # 2. Recompile tout avec epiclang (plug-in banana).
-      # 3. Nettoie les objets Linux générés pour ne pas polluer le build macOS.
+      # banana-check-repo passe avant le make, sinon il râle sur les .o
+      # fclean à la fin : les .o sont pour Linux, ils cassent le build sur Mac
       # shellcheck disable=SC2016 # expansion voulue dans le conteneur
       epitech-docker bash -c '
         repo="$(banana-check-repo . 2>&1 | grep -F "[Banana]" || true)"
