@@ -1,5 +1,3 @@
-# Port macOS du paquet `epitech-vim` du PPA ppa:epitech/ppa (Ubuntu 26.04).
-# Sur Ubuntu : Depends vim + configuration Epitech/vim-epitech.
 class EpitechVim < Formula
   desc "Vim configuration for Epitech students (port of the dump package)"
   homepage "https://github.com/Epitech/vim-epitech"
@@ -13,13 +11,10 @@ class EpitechVim < Formula
   def install
     (share/"vim-epitech").install "epitech.vim", "LICENSE", "README.md"
 
-    # L'installeur officiel (install.sh) suppose des homes en /home/* : il ne
-    # marche pas sur macOS (/Users/*). On fournit donc notre propre commande,
-    # qui source le fichier directement depuis Homebrew (les mises à jour via
-    # `brew upgrade` sont ainsi prises en compte sans rien recopier).
+    # install.sh cherche dans /home, ça marche pas sur Mac.
+    # on source le fichier de brew, comme ça brew upgrade suffit
     (bin/"epitech-vim-setup").write <<~SH
       #!/bin/bash
-      # Ajoute la configuration Epitech au ~/.vimrc de l'utilisateur courant.
       set -e
       VIMRC="${VIMRC:-$HOME/.vimrc}"
       CONF="#{HOMEBREW_PREFIX}/share/vim-epitech/epitech.vim"

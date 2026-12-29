@@ -1,5 +1,3 @@
-# Port macOS du paquet `epitech-emacs` du PPA ppa:epitech/ppa (Ubuntu 26.04).
-# Sur Ubuntu : Emacs + elpa-tuareg + configuration Epitech/epitech-emacs.
 class EpitechEmacs < Formula
   desc "Emacs configuration for Epitech students (port of the dump package)"
   homepage "https://github.com/Epitech/epitech-emacs"
@@ -10,7 +8,7 @@ class EpitechEmacs < Formula
 
   depends_on "emacs"
 
-  # Équivalent de elpa-tuareg (mode OCaml) installé par le paquet Ubuntu.
+  # mode OCaml, il est aussi dans le paquet Ubuntu
   resource "tuareg" do
     url "https://github.com/ocaml/tuareg.git",
         tag:      "3.1.0",
@@ -26,11 +24,9 @@ class EpitechEmacs < Formula
       (share/"emacs/site-lisp/tuareg").install Dir["*.el"], "COPYING"
     end
 
-    # L'installeur officiel (INSTALL.sh) écrit dans /usr/share/emacs et dans
-    # /home/* : ça ne correspond pas à macOS (/Users/*, emacs Homebrew).
+    # INSTALL.sh écrit dans /home et /usr/share/emacs, ça marche pas sur Mac
     (bin/"epitech-emacs-setup").write <<~SH
       #!/bin/bash
-      # Ajoute la configuration Epitech au ~/.emacs de l'utilisateur courant.
       set -e
       EMACSRC="${EMACSRC:-$HOME/.emacs}"
       MARKER=';; Epitech configuration (homebrew)'
@@ -50,7 +46,6 @@ class EpitechEmacs < Formula
         exit 0
       fi
 
-      # Heredoc entre quotes : le shell ne touche pas aux backslashes.
       cat >> "$EMACSRC" <<'EOF'
       ;; Epitech configuration (homebrew)
       (add-to-list 'load-path "#{HOMEBREW_PREFIX}/share/emacs/site-lisp/epitech-emacs")

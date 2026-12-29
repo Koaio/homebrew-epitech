@@ -1,22 +1,6 @@
-# Port macOS du méta-paquet `epitech-cpool` du PPA ppa:epitech/ppa (v1.22).
-#
-# Depends Ubuntu → équivalent macOS :
-#   build-essential               → Xcode Command Line Tools (clang, make)
-#   git, curl, unzip, tcsh, sudo  → fournis par macOS
-#   gcovr                         → gcovr
-#   libcsfml-dev / -doc (3.0.0)   → csfml (3.0.0)
-#   libjpeg-dev                   → jpeg-turbo
-#   libfreetype-dev               → freetype
-#   libvorbis-dev                 → libvorbis
-#   libopenal-dev                 → (sfml/csfml embarquent leurs dépendances audio)
-#   libx11-*, libxcb-*, libxi,
-#   libxrandr                     → inutiles : SFML utilise Cocoa sur macOS
-#   x264, tree                    → x264, tree
-#   epitech-criterion             → criterion
-#   banana-coding-style-checker   → epitech-banana (epiclang via Docker)
-#   valgrind                      → indisponible sur Apple Silicon : `leaks`,
-#                                   -fsanitize=address, ou `epitech-docker valgrind`
-#   locales, net-tools            → sans objet sur macOS
+# paquets repris de epitech-cpool 1.22 (ppa:epitech/ppa)
+# pas de libx11/libxcb : SFML passe par Cocoa sur Mac
+# pas de valgrind sur Apple Silicon, voir epitech-docker
 class EpitechCpool < Formula
   desc "Epitech dump cpool meta-package (macOS port of ppa:epitech/ppa epitech-cpool)"
   homepage "https://github.com/Epitech/dump"
@@ -41,13 +25,10 @@ class EpitechCpool < Formula
   def install
     doc.install "README.md", "dump.sh"
 
-    # Sur Ubuntu, -lcriterion / <CSFML/Graphics.h> marchent sans option car tout
-    # est dans /usr. Le clang d'Apple ne regarde pas dans le préfixe Homebrew
-    # (/opt/homebrew sur Apple Silicon) : sans ces variables, les Makefile
-    # Epitech échouent avec "criterion/criterion.h file not found".
+    # le clang d'Apple ne cherche pas dans /opt/homebrew,
+    # sans ça : "criterion/criterion.h file not found"
     (share/"epitech/env.sh").write <<~SH
-      # Environnement "dump Epitech" pour macOS (installé par epitech-cpool).
-      # Idempotent : sourcé à la fois par ~/.zprofile et ~/.zshrc sans doublons.
+      # chargé par .zprofile et .zshrc, le case évite les doublons
       case ":${CPATH:-}:" in
         *":#{HOMEBREW_PREFIX}/include:"*) ;;
         *) export CPATH="#{HOMEBREW_PREFIX}/include${CPATH:+:$CPATH}" ;;
@@ -56,14 +37,13 @@ class EpitechCpool < Formula
         *":#{HOMEBREW_PREFIX}/lib:"*) ;;
         *) export LIBRARY_PATH="#{HOMEBREW_PREFIX}/lib${LIBRARY_PATH:+:$LIBRARY_PATH}" ;;
       esac
-      # gcovr + clang d'Apple : il faut le gcov de LLVM, pas celui de GCC.
+      # gcovr a besoin du gcov de llvm avec le clang d'Apple
       export GCOV="${GCOV:-xcrun llvm-cov gcov}"
     SH
 
     (bin/"epitech-cpool-setup").write <<~SH
       #!/bin/bash
-      # Charge l'environnement Epitech dans les fichiers de démarrage du shell
-      # (.zshrc aussi : tmux, VS Code... n'ouvrent pas de shell de login).
+      # .zshrc aussi, parce que tmux et VS Code ne lisent pas toujours .zprofile
       set -e
       LINE='[ -f "#{HOMEBREW_PREFIX}/share/epitech/env.sh" ] && . "#{HOMEBREW_PREFIX}/share/epitech/env.sh" # epitech-cpool'
       for rc in "$HOME/.zprofile" "$HOME/.zshrc" "$HOME/.bash_profile" "$HOME/.bashrc"; do
@@ -80,7 +60,6 @@ class EpitechCpool < Formula
 
     (bin/"epitech-doctor").write <<~SH
       #!/bin/bash
-      # Vérifie que l'environnement "dump Epitech" macOS est fonctionnel.
       . "#{HOMEBREW_PREFIX}/share/epitech/env.sh"
       ok()  { printf '  \\033[32m✔\\033[0m %s\\n' "$1"; }
       ko()  { printf '  \\033[31m✘\\033[0m %s\\n' "$1"; fail=1; }
@@ -139,8 +118,8 @@ class EpitechCpool < Formula
       Test(cpool, works) { cr_assert_eq(2 + 2, 4); }
     C
     system ENV.cc, "t.c", "-o", "t", "-lcriterion"
-    # Criterion a besoin d'un socket Unix dans /tmp, interdit par le bac à sable
-    # de `brew test` : on liste seulement les tests. La CI les exécute à part.
+    # criterion bloque dans la sandbox de brew test (socket dans /tmp),
+    # du coup --list ici et le vrai test est dans la CI
     assert_match "cpool: 1 test", shell_output("./t --list")
 
     (testpath/"s.c").write <<~C
