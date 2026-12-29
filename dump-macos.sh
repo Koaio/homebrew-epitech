@@ -35,7 +35,6 @@ if ! xcode-select -p >/dev/null 2>&1; then
     until xcode-select -p >/dev/null 2>&1; do sleep 10; done
 fi
 
-# Homebrew
 if ! command -v brew >/dev/null 2>&1; then
     for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do
         [[ -x "$b" ]] && eval "$("$b" shellenv)" && break
@@ -88,7 +87,6 @@ if ! command -v docker >/dev/null 2>&1; then
     esac
 fi
 
-# Install teams
 if [[ -z "${EPITECH_NO_TEAMS:-}" ]] && [[ ! -d "/Applications/Microsoft Teams.app" ]]; then
     brew install --cask microsoft-teams || echo "Teams non installé (tu peux le faire plus tard : brew install --cask microsoft-teams)."
 fi

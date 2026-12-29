@@ -6,6 +6,7 @@ class EpitechBanana < Formula
       revision: "356ddd90d6630aaf2e3e6d6fc7dd86075cfa7742"
   version "1.22"
   license "GPL-3.0-only"
+  revision 1
 
   def install
     (libexec/"Dockerfile").write <<~DOCKERFILE
@@ -128,18 +129,8 @@ class EpitechBanana < Formula
 
   def caveats
     <<~EOS
-      banana a besoin d'un Docker qui tourne (OrbStack, Docker Desktop ou colima) :
-        brew install --cask orbstack
-      Le premier lancement construit l'image Ubuntu 26.04 + PPA Epitech (amd64).
-
-      Commandes :
-        banana                 vérifie le projet courant (via son Makefile)
-        banana main.c          vérifie des fichiers précis
-        banana --update        récupère la dernière version de banana
-        epiclang main.c        compile avec le plug-in banana (binaire Linux)
-        banana-check-repo .    vérifie les fichiers du dépôt (C-O1, C-O4...)
-        epitech-docker         shell Ubuntu "dump" dans le dossier courant
-        epitech-docker valgrind ./a.out   (valgrind n'existe pas sur macOS ARM)
+      banana a besoin de Docker : brew install --cask orbstack
+      Ensuite, lance banana dans ton projet (banana --help pour les options).
     EOS
   end
 
