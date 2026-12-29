@@ -5,7 +5,7 @@
 # conteneur Ubuntu 26.04 (amd64) construit depuis le PPA officiel d'Epitech,
 # avec le dossier courant monté au même chemin (messages d'erreur identiques).
 class EpitechBanana < Formula
-  desc "Epitech Banana coding style checker (epiclang) on macOS, through Docker"
+  desc "Coding style checker for Epitech projects (epiclang), through Docker"
   homepage "https://launchpad.net/~epitech/+archive/ubuntu/ppa"
   url "https://github.com/Epitech/dump.git",
       revision: "356ddd90d6630aaf2e3e6d6fc7dd86075cfa7742"

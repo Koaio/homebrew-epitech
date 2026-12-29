@@ -1,7 +1,7 @@
 # Port macOS du paquet `epitech-vim` du PPA ppa:epitech/ppa (Ubuntu 26.04).
 # Sur Ubuntu : Depends vim + configuration Epitech/vim-epitech.
 class EpitechVim < Formula
-  desc "Epitech Vim configuration (macOS port of the epitech-vim dump package)"
+  desc "Vim configuration for Epitech students (port of the dump package)"
   homepage "https://github.com/Epitech/vim-epitech"
   url "https://github.com/Epitech/vim-epitech.git",
       revision: "b97cab4bd988dc2a8432664dd43b4656d9931ce3"
@@ -69,6 +69,6 @@ class EpitechVim < Formula
       system bin/"epitech-vim-setup" # idempotent
     end
     assert_equal 1, vimrc.read.scan("Epitech configuration (homebrew)").size
-    system Formula["vim"].opt_bin/"vim", "-Nes", "-u", share/"vim-epitech/epitech.vim", "-c", "qa!"
+    system formula_opt_bin("vim")/"vim", "-Nes", "-u", share/"vim-epitech/epitech.vim", "-c", "qa!"
   end
 end

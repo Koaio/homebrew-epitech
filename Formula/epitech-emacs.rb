@@ -1,7 +1,7 @@
 # Port macOS du paquet `epitech-emacs` du PPA ppa:epitech/ppa (Ubuntu 26.04).
 # Sur Ubuntu : Emacs + elpa-tuareg + configuration Epitech/epitech-emacs.
 class EpitechEmacs < Formula
-  desc "Epitech Emacs configuration (macOS port of the epitech-emacs dump package)"
+  desc "Emacs configuration for Epitech students (port of the dump package)"
   homepage "https://github.com/Epitech/epitech-emacs"
   url "https://github.com/Epitech/epitech-emacs.git",
       revision: "1787a2a0ed4a3c1efe7634cbf8286b021dbb9461"
@@ -83,7 +83,7 @@ class EpitechEmacs < Formula
     end
     assert_equal 1, (testpath/".emacs").read.scan("Epitech configuration (homebrew)").size
 
-    emacs = Formula["emacs"].opt_bin/"emacs"
+    emacs = formula_opt_bin("emacs")/"emacs"
     output = shell_output("#{emacs} --batch -Q -l #{testpath}/.emacs " \
                           "--eval '(princ (list (fboundp (quote std-file-header)) " \
                           "(assoc-default \"a.ml\" auto-mode-alist (quote string-match))))'")

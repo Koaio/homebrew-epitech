@@ -2,7 +2,7 @@
 #
 # Équivalent macOS du dump.sh d'Epitech (https://github.com/Epitech/dump).
 #
-#   curl -fsSL https://raw.githubusercontent.com/Koaio/homebrew-epitech/main/dump-macos.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Koaio/homebrew-epitech/master/dump-macos.sh | bash
 #
 # Variables optionnelles :
 #   EPITECH_TAP=koaio/epitech     tap Homebrew à utiliser
@@ -61,7 +61,7 @@ brew tap "$TAP"
 # Les Homebrew récents refusent de charger les formules d'un tap tiers tant
 # qu'on ne lui a pas fait confiance. La question y/n est lue depuis le
 # terminal : avec `curl | bash`, l'entrée standard est le script lui-même.
-if brew commands --quiet 2>/dev/null | grep -qx trust; then
+if brew commands --quiet 2>/dev/null | grep -x trust >/dev/null; then
     if [[ -r /dev/tty ]]; then
         brew trust "$TAP" </dev/tty
     else

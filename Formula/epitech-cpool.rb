@@ -36,7 +36,6 @@ class EpitechCpool < Formula
   depends_on "x264"
 
   uses_from_macos "curl"
-  uses_from_macos "tcsh"
   uses_from_macos "unzip"
 
   def install

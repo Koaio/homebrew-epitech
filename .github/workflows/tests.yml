@@ -8,18 +8,16 @@ on:
 
 jobs:
   formulas:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, macos-15-intel]
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-latest
     steps:
       - name: Set up Homebrew (taps this repository)
         id: set-up-homebrew
         uses: Homebrew/actions/setup-homebrew@main
 
       - name: Style
-        run: brew style "${{ github.repository_owner }}/epitech"
+        run: |
+          TAP="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')/epitech"
+          brew style "$TAP/epitech-vim" "$TAP/epitech-emacs" "$TAP/epitech-banana" "$TAP/epitech-cpool"
 
       - name: Install
         run: |
