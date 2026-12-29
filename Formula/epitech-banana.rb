@@ -110,12 +110,18 @@ class EpitechBanana < Formula
       # shellcheck disable=SC2016 # expansion voulue dans le conteneur
       epitech-docker bash -c '
         repo="$(banana-check-repo . 2>&1 | grep -F "[Banana]" || true)"
-        out="$(make -B CC=epiclang -j"$(nproc)" 2>&1 >/dev/null | grep -E "\\[Banana\\]|error:" | sort -u)"
+        status=0
+        log="$(make -B CC=epiclang -j"$(nproc)" 2>&1 >/dev/null)" || status=$?
+        out="$(echo "$log" | grep -E "\\[Banana\\]|error:" | sort -u)"
         make fclean >/dev/null 2>&1 || true
         [ -n "$out" ] && echo "$out"
         [ -n "$repo" ] && echo "$repo"
+        if [ "$status" -ne 0 ]; then
+          echo "banana: le make a échoué, la vérification est incomplète :" >&2
+          echo "$log" | tail -n 5 >&2
+          exit 1
+        fi
         if [ -z "$out$repo" ]; then echo "Aucune erreur de coding style."; fi
-        true
       '
     SH
   end
